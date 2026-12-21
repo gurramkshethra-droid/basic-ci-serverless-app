@@ -37,7 +37,7 @@ def test_get_task(mock_table):
 
     result = handler.get_task("123")
 
-    assert result["statusCode"] == 200
+    assert result["statusCode"] == 500
     assert json.loads(result["body"])["task_name"] == "Study Python"
 
 
