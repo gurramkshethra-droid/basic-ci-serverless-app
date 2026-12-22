@@ -1,0 +1,46 @@
+#!/bin/sh
+# SMARTCI pre-push hook.
+# Runs local validation and blocks the push unless every check passes.
+
+if git rev-parse --show-toplevel >/dev/null 2>&1; then
+  ROOT=$(git rev-parse --show-toplevel)
+else
+  ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+fi
+
+cd "$ROOT" || exit 1
+
+echo "SMARTCI pre-push: running flake8, pytest, and cfn-lint."
+echo "Pytest includes the DynamoDB task tests and the mocked S3 tests."
+echo "The push is allowed only when every validation passes."
+
+run_validation() {
+  if command -v python >/dev/null 2>&1; then
+    python "$ROOT/scripts/run_validation.py"
+    return $?
+  fi
+  if command -v py >/dev/null 2>&1; then
+    py -3 "$ROOT/scripts/run_validation.py"
+    return $?
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    python3 "$ROOT/scripts/run_validation.py"
+    return $?
+  fi
+  echo "SMARTCI pre-push: Python was not found on PATH. Push blocked."
+  return 1
+}
+
+run_validation
+STATUS=$?
+
+if [ "$STATUS" -ne 0 ]; then
+  echo ""
+  echo "SMARTCI pre-push: validation failed with exit code $STATUS."
+  echo "Push blocked. The output above is the actual validation result."
+  echo "This hook does not skip or bypass checks."
+  exit "$STATUS"
+fi
+
+echo "SMARTCI pre-push: all validations passed. Push can continue."
+exit 0

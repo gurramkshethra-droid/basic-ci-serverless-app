@@ -18,10 +18,18 @@ Resources:
       Environment:
         Variables:
           TABLE_NAME: !Ref TasksTable
+          ATTACHMENTS_BUCKET: !Ref TaskBucket
 
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref TasksTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - s3:PutObject
+                - s3:GetObject
+                - s3:DeleteObject
+              Resource: !Sub "arn:aws:s3:::${TaskBucket}/*"
 
   TasksTable:
     Type: AWS::DynamoDB::Table

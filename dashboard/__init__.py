@@ -1,0 +1,1 @@
+"""SMARTCI local monitoring dashboard."""

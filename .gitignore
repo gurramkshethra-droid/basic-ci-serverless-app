@@ -1,6 +1,22 @@
 __pycache__/
 .pytest_cache/
 *.pyc
+*.pyo
 .venv/
 venv/
 .aws-sam/
+
+# Generated validation output
+reports/*
+!reports/.gitkeep
+
+# Streamlit cache and local secrets
+.streamlit/cache/
+.streamlit/secrets.toml
+
+# Local secrets and temporary files
+.env
+.env.*
+*.tmp
+tmp/
+.python-version
